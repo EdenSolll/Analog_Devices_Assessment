@@ -1,0 +1,1 @@
+entity tb_cdc_word_sync
