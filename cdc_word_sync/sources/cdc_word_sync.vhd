@@ -79,34 +79,26 @@ begin
 
   -- src FSM control signals
   -- src_ready control signal logic
-  process(src_clk)
+  process(src_state)
   begin
-    if src_clk'event and src_clk = '1' then
-      if src_rst = '1' then
-        src_sig_ready <= '1';
-      elsif src_state = RECEIVE_READY then
+      if src_state = RECEIVE_READY then
         src_sig_ready <= '1';
       else
         src_sig_ready <= '0';
       end if;
-    end if;
   end process;
 
   -- src_ready output signal assignment
   src_ready <= src_sig_ready;
 
   -- tx_en control signal logic;
-  process(src_clk)
+  process(src_state, src_valid)
   begin
-    if src_clk'event and src_clk = '1' then
-      if src_rst = '1' then
-        tx_en <= '0';
-      elsif src_state = RECEIVE_READY then
-        tx_en <= '0';
-      else
+      if src_state = RECEIVE_READY and src_valid = '1' then
         tx_en <= '1';
+      else
+        tx_en <= '0';
       end if;
-    end if;
   end process;
 
   -- src data register
@@ -164,7 +156,7 @@ begin
     if dst_clk'event and dst_clk = '1' then
       if dst_rst = '1' then
         dst_data_reg <= (others => '0');
-      elsif src_edge_en then
+      elsif src_edge_en = '1' then
         dst_data_reg <= src_data_reg;
       end if;
     end if;
